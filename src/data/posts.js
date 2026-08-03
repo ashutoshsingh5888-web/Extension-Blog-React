@@ -256,71 +256,39 @@ const toSearchQuery = (title) =>
 const buildExtensionUrl = (title) =>
   `https://chromewebstore.google.com/search/${encodeURIComponent(toSearchQuery(title))}`
 
+const buildSvgDataUri = ({ title, width, height, background = '#e2e8f0', foreground = '#0f172a' }) => {
+  const safeTitle = title.replace(/[<>&"']/g, (char) => {
+    const entities = { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }
+    return entities[char]
+  })
+
+  const initials = safeTitle
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join('')
+
+  const fontSize = width === height ? Math.round(width * 0.34) : Math.round(height * 0.12)
+  const label = width === height ? initials || 'EX' : safeTitle
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${safeTitle}"><rect width="100%" height="100%" rx="24" fill="${background}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${foreground}" font-family="Inter, Arial, sans-serif" font-size="${fontSize}" font-weight="700">${label}</text></svg>`
+
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
 const buildCoverImageUrl = (title) =>
-  `https://dummyimage.com/1200x675/e2e8f0/0f172a&text=${encodeURIComponent(title)}`
+  buildSvgDataUri({ title, width: 1200, height: 675 })
 
-const logoHunterDomainBySlug = {
-  'ublock-origin-the-ultimate-ad-blocker': 'ublockorigin.com',
-  'bitwarden-free-password-manager': 'bitwarden.com',
-  'https-everywhere': 'eff.org',
-  'privacy-badger': 'eff.org',
-  'noscript-security-suite': 'noscript.net',
-  decentraleyes: 'decentraleyes.org',
-  clearurls: 'clearurls.xyz',
-  'cookie-autodelete': 'cookieautodelete.com',
-  'malwarebytes-browser-guard': 'malwarebytes.com',
-  metamask: 'metamask.io',
-  'notion-web-clipper-save-web-to-notion': 'notion.so',
-  'todoist-for-chrome-capture-tasks-instantly': 'todoist.com',
-  'onetab-tame-your-tab-chaos': 'one-tab.com',
-  'momentum-your-daily-focus-dashboard': 'momentumdash.com',
-  'stayfocusd-anti-procrastination-extension': 'stayfocusd.com',
-  'grammarly-ai-writing-assistant-everywhere': 'grammarly.com',
-  'loom-instant-screen-recording-sharing': 'loom.com',
-  'dark-reader-dark-mode-every-website': 'darkreader.org',
-  'clockify-free-time-tracker-any-workflow': 'clockify.me',
-  'session-buddy-save-restore-browser-sessions': 'sessionbuddy.com',
-  'chatgpt-for-google': 'chatgpt.com',
-  'merlin-ai': 'getmerlin.in',
-  'sider-ai': 'sider.ai',
-  otterai: 'otter.ai',
-  'compose-ai': 'compose.ai',
-  wiseone: 'wiseone.io',
-  firefliesai: 'fireflies.ai',
-  maxaime: 'maxai.me',
-  'perplexity-ai': 'perplexity.ai',
-  'monica-ai': 'monica.im',
-  wappalyzer: 'wappalyzer.com',
-  'json-viewer': 'jsonviewer.stack.hu',
-  lighthouse: 'developer.chrome.com',
-  colorzilla: 'colorzilla.com',
-  whatfont: 'whatfonttool.com',
-  'web-developer': 'chrispederick.com',
-  'redux-devtools': 'redux.js.org',
-  octotree: 'octotree.io',
-  'postman-interceptor': 'postman.com',
-  'builtwith-technology-profiler': 'builtwith.com',
-  'google-translate': 'translate.google.com',
-  honey: 'joinhoney.com',
-  'picture-in-picture-extension': 'google.com',
-  screenity: 'screenity.io',
-  'read-aloud': 'readaloud.app',
-  imagus: 'imagus.org',
-  'tabby-cat': 'tabbycat.club',
-  'the-great-suspender': 'greatsuspender.com',
-}
+const buildLogoUrl = (_slug, title) =>
+  buildSvgDataUri({
+    title,
+    width: 256,
+    height: 256,
+    background: '#dbeafe',
+    foreground: '#1d4ed8',
+  })
 
-const buildLogoUrl = (slug, title) => {
-  const domain = logoHunterDomainBySlug[slug]
-  if (domain) {
-    return `https://hunter.io/api/logo/${domain}?size=256`
-  }
-
-  return `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(title)}&radius=20&fontWeight=700`
-}
-
-const buildPreviewImageUrl = (title) =>
-  `https://image.thum.io/get/width/1200/crop/675/noanimate/${buildExtensionUrl(title)}`
+const buildPreviewImageUrl = buildCoverImageUrl
 
 const estimateReadingTime = (content) => {
   const normalized = typeof content === 'string' ? content.trim() : ''
