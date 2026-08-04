@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ExternalLink from './ExternalLink'
 
 const PostCard = ({ post }) => {
   return (
@@ -20,9 +21,9 @@ const PostCard = ({ post }) => {
         <Link to={`/post/${post.slug}`}>{post.title}</Link>
       </h2>
       <p>{post.excerpt}</p>
-      <a className="extension-link" href={post.extensionUrl} target="_blank" rel="noreferrer">
+      <ExternalLink className="extension-link" href={post.extensionUrl}>
         View Extension ↗
-      </a>
+      </ExternalLink>
       <div className="post-footer">
         <small>
           {post.publishedAt} • {post.readingTime}

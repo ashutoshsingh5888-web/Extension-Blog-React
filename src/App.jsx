@@ -4,6 +4,7 @@ import Header from './components/Header'
 import Filters from './components/Filters'
 import PostCard from './components/PostCard'
 import Seo from './components/Seo'
+import ExternalLink from './components/ExternalLink'
 import { allTags, categories, posts, subcategoriesByCategory } from './data/posts'
 
 const HomePage = () => {
@@ -199,9 +200,9 @@ const PostPage = () => {
         />
         <p>{post.excerpt}</p>
         <p>
-          <a className="extension-link" href={post.extensionUrl} target="_blank" rel="noreferrer">
+          <ExternalLink className="extension-link" href={post.extensionUrl}>
             Install / Open Extension ↗
-          </a>
+          </ExternalLink>
         </p>
         {post.content.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
